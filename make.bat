@@ -20,9 +20,16 @@ where python >nul 2>nul || (
 )
 
 if /i "%~1"=="clean" (
-    latexmk -C GB-template
+    if "%~2"=="" (
+        latexmk -C Chinese-Standard-Template
+    ) else (
+        latexmk -C "%~2"
+    )
     exit /b %errorlevel%
 )
 
-latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error GB-template
+set "TARGET=%~1"
+if "%TARGET%"=="" set "TARGET=Chinese-Standard-Template"
+
+latexmk -xelatex -synctex=1 -interaction=nonstopmode -file-line-error "%TARGET%"
 exit /b %errorlevel%
