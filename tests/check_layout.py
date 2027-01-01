@@ -176,7 +176,7 @@ def check_document(source, reference):
     log = (ROOT / f"{name}.log").read_text(encoding="utf-8", errors="replace")
     errors = re.findall(r"^.*(?:Overfull \\[hv]box|Missing character:|undefined references|"
                         r"undefined citations|Label\(s\) may have changed|Table widths have changed|"
-                        r"Please \(re\)run Biber|LaTeX Error:).*$", log, re.M | re.I)
+                        r"Please \(re\)run Biber|LaTeX Error:|LaTeX Font Warning).*$", log, re.M | re.I)
     assert not errors, errors
     with pdfplumber.open(ROOT / f"{name}.pdf") as doc:
         pages = doc.pages
@@ -202,6 +202,10 @@ def check_document(source, reference):
                 assert a["bottom"] < b["top"], "overlapping title lines"
             for r in title:
                 assert r["x0"] >= 25 * MM - 1 and r["x1"] <= 195 * MM + 1
+            banner = [c for c in pages[0].chars
+                      if 40 * MM < c["top"] < 52 * MM and c["text"].strip()]
+            assert banner and all("SimHei" in c["fontname"] for c in banner), (
+                "custom cover font was not applied")
             check_stress(body)
         else:
             check_lists(body)
@@ -216,6 +220,21 @@ def check_document(source, reference):
         print(f"PASS {name}: {len(pages)} pages")
 
 
+def check_required_english():
+    for standard_type in ("national", "industry"):
+        source = f"tests/missing-english-{standard_type}"
+        result = subprocess.run(
+            ["latexmk", "-xelatex", "-no-shell-escape", "-halt-on-error",
+             "-interaction=nonstopmode", "-file-line-error", f"{source}.tex"],
+            cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        assert result.returncode != 0, f"{standard_type}: missing English title was accepted"
+        log = (ROOT / f"missing-english-{standard_type}.log").read_text(
+            encoding="utf-8", errors="replace")
+        (ROOT / f"missing-english-{standard_type}.bcf-SAVE-ERROR").unlink(missing_ok=True)
+        assert "English title is required for national and industry standards" in log
+        print(f"PASS missing-english-{standard_type}: rejected as required")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", action="store_true", help="compile the examples first")
@@ -228,6 +247,7 @@ def main():
                             "-interaction=nonstopmode", "-file-line-error", f"{source}.tex"],
                            cwd=ROOT, check=True)
         check_document(source, reference)
+    check_required_english()
 
 
 if __name__ == "__main__":
