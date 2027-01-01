@@ -101,7 +101,7 @@
     \clearpage\pagestyle{empty}%
     \if@twoside\ifodd\c@page \hbox{}\newpage \fi\fi}
 \let\LiamOldMainmatter\mainmatter
-% 10.1.4 只有正文首页需要从奇数页开始。补白页不印书眉、页码。
+% 10.1.4“正文首页”：只有正文首页需要从奇数页开始。补白页不印书眉、页码。
 \renewcommand{\mainmatter}{%
     \clearpage
     \pagestyle{empty}\LiamOldMainmatter\pagestyle{fancy}%
@@ -228,7 +228,7 @@
                 {English title is required for national and industry standards}%
                 {Set \string\enname{...} before \string\begin{document}.}}{}%
     \fi
-    % 附录 E 的国家、行业和地方标准封面格式图，坐标从纸张左上角向右、向下计（mm）。
+    % GB/T 1.1—2020 图 E.5–E.7 的国家、行业和地方标准封面格式，坐标从纸张左上角向右、向下计（mm）。
     % 标题区随实际行数排版，横线、日期和页底发布单位不参与正文断页。
     \noindent\begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
     \begin{scope}[shift={(current page.north west)},x=1mm,y=-1mm]
@@ -343,7 +343,7 @@
 \setlength{\intextsep}{\baselineskip + 0pt plus 2pt minus 2pt}
 \setlength{\textfloatsep}{\baselineskip + 0pt plus 2pt minus 2pt}
 
-% 9.8、10.4.2：示例中的等宽表。| 用于外框，V 为较细的内竖线。
+% 9.8“表”和 10.4.2“图和表”：示例中的等宽表。| 用于外框，V 为较细的内竖线。
 % 表宽含列间距和竖线，通栏注释只扣去两侧外框。
 \newlength{\stdtablewidth}
 \newlength{\stdcolwidth}
@@ -377,7 +377,7 @@
     \addvspace{.5\baselineskip}
 }
 
-% 7.5、10.2.2：两种列项共用同一个 enumitem 层级。第 5/7 字位
+% 7.5“列项”和 10.2.2“列项”：两种列项共用同一个 enumitem 层级。第 5/7 字位
 % 之前有 4/6 个字，内层的边距相对于外层正文计算。
 \newcommand*{\GBsecondbullet}{\textbullet}
 \newcommand*{\GB@listmark}{——}
@@ -413,7 +413,7 @@
 
 % ----- Terms and Provision Presentation
 
-% 10.3.5：仅把编号、术语和定义的第一行连在一起，长定义仍然可以分页。
+% 10.3.5“术语和定义”：仅把编号、术语和定义的第一行连在一起，长定义仍然可以分页。
 \newenvironment{term}[3][section]{%
     \par\refstepcounter{#1}%
     \noindent{\zihao{5}\heiti\csname the#1\endcsname}\par\nobreak
