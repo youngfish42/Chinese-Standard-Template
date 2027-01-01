@@ -228,7 +228,7 @@
                 {English title is required for national and industry standards}%
                 {Set \string\enname{...} before \string\begin{document}.}}{}%
     \fi
-    % 图 E.5–E.7，坐标从纸张左上角向右、向下计（mm）。
+    % 附录 E 的国家、行业和地方标准封面格式图，坐标从纸张左上角向右、向下计（mm）。
     % 标题区随实际行数排版，横线、日期和页底发布单位不参与正文断页。
     \noindent\begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
     \begin{scope}[shift={(current page.north west)},x=1mm,y=-1mm]
