@@ -201,7 +201,7 @@
 }
 % 优先拉开字距，避免把较短的地方名称横向压扁或拉宽。
 \newcommand*{\GB@coverbanner}{%
-    \titlefont\bfseries
+    \titlefont\GB@coverfontweight
     \ifGB@stretchcover
         \zihao{1}%
         \xeCJKsetup{CJKglue={\hskip 0pt plus 1fill},CJKecglue={\hskip 0pt plus 1fill}}%
@@ -222,6 +222,12 @@
 }
 \newcommand{\maketitlepage}{%
     \pagestyle{empty}
+    \ifGB@englishrequired
+        \ifdefempty{\useenname}{%
+            \PackageError{Chinese-Standard-Template}%
+                {English title is required for national and industry standards}%
+                {Set \string\enname{...} before \string\begin{document}.}}{}%
+    \fi
     % 图 E.5–E.7，坐标从纸张左上角向右、向下计（mm）。
     % 标题区随实际行数排版，横线、日期和页底发布单位不参与正文断页。
     \noindent\begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
@@ -241,7 +247,7 @@
         \node[anchor=south east,font=\zihao{4}\heiti] at (195,256) {\useshishidate{} 实施};
         \draw[line width=.8bp] (25,257) -- (195,257);
         \node[anchor=south,font=\zihao{4}] at (110,277) {%
-            {\titlefont\bfseries\shortstack[c]{\usedepartment}}%
+            {\titlefont\GB@coverfontweight\shortstack[c]{\usedepartment}}%
             \hskip\GB@departmentgap\heiti 发\hskip 3mm布};
     \end{scope}
     \end{tikzpicture}\par
@@ -257,14 +263,17 @@
 
 % ----- Parameters
 \newif\ifGB@stretchcover
+\newif\ifGB@englishrequired
 \newcommand{\GB@type@national}{%
     \GB@stretchcovertrue
+    \GB@englishrequiredtrue
     \def\usestandardcovername{中华人民共和国国家标准}%
     \def\usestandardcode{GB}%
     \def\usestandardlogo{GB-LOGO.jpg}%
 }
 \newcommand{\GB@type@industry}{%
     \GB@stretchcovertrue
+    \GB@englishrequiredtrue
     \def\usestandardcovername{中华人民共和国××行业标准}%
     \def\GB@departmentgap{10mm}%
     \def\usestandardcode{XX}%
@@ -290,6 +299,7 @@
 }
 \newcommand*{\standardtype}[1]{%
     \def\usestandardtype{#1}%
+    \GB@englishrequiredfalse
     \def\GB@logowidth{40mm}%
     \def\GB@departmentgap{5mm}%
     \def\usestandardlogo{}%
@@ -532,9 +542,18 @@
 \titlecontents{table}[3.0em]{}{\contentslabel{3.0em}}{\hspace*{-3.0em}}{\titlerule*[.7pc]{$\cdot$}\contentspage}
 
 % ----- Title Font
+\newcommand*{\titlefont}{\songti}
+\newcommand*{\GB@coverfontweight}{\bfseries}
+\newcommand*{\standardcoverfont}[2][]{%
+    \IfFontExistsTF{#2}
+        {\renewcommand*{\titlefont}{\CJKfontspec[#1]{#2}}%
+         \renewcommand*{\GB@coverfontweight}{}}
+        {\PackageError{Chinese-Standard-Template}%
+            {Cover font `#2' not found}%
+            {Install the dedicated cover font or choose an installed font.}}}
 \IfFontExistsTF{SimSun}
-    {\newCJKfontfamily\titlefont[AutoFakeBold=2]{SimSun}}
-    {\newcommand*{\titlefont}{\songti}}
+    {\renewcommand*{\titlefont}{\CJKfontspec[AutoFakeBold=2]{SimSun}}}
+    {\renewcommand*{\GB@coverfontweight}{}}
 
 % ----- Logo
 \newcommand*{\BibTeX}{\hologo{BibTeX}}
