@@ -6,7 +6,7 @@
 
 1. 打开 `Chinese-Standard-Template.tex`，使用 `\standardtype` 选择标准类型。
 2. 填写 `\ICS`、`\CCS`、`\biaozhunhao`、`\name`、`\department` 和发布日期等封面参数。
-3. 根据需要替换封面标识：设置 `\standardlogo{图片文件名}`。没有 Logo 的类别会显示灰色占位框和“LOGO 待替换”提示，正式发布前请替换或按发布机构要求处理。
+3. 按发布机构要求设置 `\standardcovername{类别名称}` 和 `\standardlogo{图片文件名}`。团体和企业示例没有图片时排印文字代号。
 4. 修改 `body/` 中的前言、正文和附录内容；`examples/` 提供各类标准的独立入口。
 5. 运行 `make.bat`，或在 VSCode 中按 `Ctrl+Alt+B` 构建；`Ctrl+Alt+V` 打开 PDF。
 
@@ -17,6 +17,8 @@
 
 模板实现常用结构和版式，不替代对具体技术内容的审查，也不等同于官方出版认证。
 
+本轮修改的逐项对照和复现方法见 [Issue #3 排版改进与验收](docs/issue-3.md)。
+
 ## 环境要求
 
 - TeX Live 2026，包含 `xelatex`、`latexmk`、`biber`、`biblatex-gb7714-2015`（其中提供 `gb7714-2025`）和 `zhmakeindex`。
@@ -24,7 +26,7 @@
 - Windows 宋体和黑体。其他操作系统需要根据本机字体调整 ctex 字体配置。
 - 可选：VSCode 与 LaTeX Workshop。
 
-所有命令都应能从 PATH 找到。**构建不需要 `--shell-escape`。**
+可用环境变量 `ZHMAKEINDEX` 指向本机的中文索引程序。未指定时，Windows 优先使用仓库中的程序，其他系统从 PATH 查找。**构建不需要 `--shell-escape`。**
 
 ## 构建
 
@@ -90,6 +92,15 @@ adjustind.py          UTF-8 索引后处理
 make.bat              Windows 构建入口
 ```
 
+## 排版回归
+
+普通写作无需安装测试依赖。维护者在项目根目录运行以下命令，即可编译主示例、四个类型示例、旧类名示例和临界分页用例，再检查日志与 PDF。已有编译结果时，去掉 `--build` 即可只检查输出。
+
+```powershell
+python -m pip install "pdfplumber>=0.11.5,<0.12"
+python tests/check_layout.py --build
+```
+
 ## 模板使用
 
 ### 标准类型
@@ -104,14 +115,13 @@ make.bat              Windows 构建入口
 \standardcovername{中华人民共和国国家标准}
 ```
 
-- `industry`：行业标准，使用 `\recordnumber{备案号}` 添加备案号。
-- `local`：地方标准，示例使用规范中的 `DBXX` 标识。
-- `association`：团体标准，使用 `\standardcode{T/CAS}` 等文字代号。
-- `enterprise`：企业标准，使用 `\standardcode{Q/XX}` 等文字代号。
-- `\standardlogo{图片文件名}`：使用自定义组织 Logo，建议尺寸为 40mm×20mm；不设置时使用对应默认标识，无默认标识时显示灰色占位框。
-- `\standardcovername{...}`：需要国家标准化指导性技术文件等其他类别时，覆盖封面类别名称。
+- 行业标准用 `\recordnumber{备案号}` 设置备案号，并按行业替换封面中的“××”。
+- 地方标准用 `\standardcovername{某某省地方标准}` 填写实际名称。示例参照图 E.7 省略英文译名和一致性标识，需要时可显式添加。
+- 团体和企业标准用 `\standardcode{T/CAS}`、`\standardcode{Q/XX}` 等设置文字代号。图 E.5–E.7 未规定团标、企标的封面，实际格式以发布机构的要求为准。
+- `\standardlogo{图片文件名}` 等比缩放图片。国标和行标的标志区为 40 mm × 20 mm，地标预留 85 mm × 20 mm。`\standardlogo{}` 改用文字代号。示例中的 XX、DBXX 需要换成实际标志。
+- `\name{...}` 与 `\enname{...}` 可自动折行。代替文件编号、英文译名和一致性标识留空或未填写时省略对应行。`\daitibiaozhunhao{...}` 填写整行，包含“代替”二字。多个发布单位可用 `\department{第一单位\\第二单位}` 分行。
 
-`examples/` 提供四类独立示例；`examples/legacy.tex` 验证旧 `\documentclass{GB-template}` 的兼容性。所有示例的 PDF 均输出到项目根目录。
+`examples/` 提供四类独立示例。`examples/legacy.tex` 验证旧类名的兼容性。所有示例的 PDF 均输出到项目根目录。
 
 封面参数在 `Chinese-Standard-Template.tex` 中设置：
 
@@ -159,7 +169,7 @@ make.bat              Windows 构建入口
 - `stdenum`：字母编号列项，嵌套时使用数字编号；编号均带半圆括号，并支持多位数字。
 - `stdsymbols`：符号、缩略语和公式释文清单。
 
-第一层列项的标记/内容及回行位于第 2/5 个汉字位，第二层位于第 4/7 个汉字位。`body/structure.tex` 包含长列项、多层嵌套、多位编号以及有序/无序混编示例。
+按 10.2.2，第一层标记前空两个汉字，正文和回行从第 5 字位起排。第二层标记前空四个汉字，正文和回行从第 7 字位起排。两种环境共用层级，混排时第二层仍用数字或间隔号。7.5.2 建议细分不超过两个层次，本模板提供两层。`body/structure.tex` 包含长列项、多层嵌套、多位编号以及有序/无序混编示例。
 
 ### 术语条目
 
@@ -172,7 +182,7 @@ make.bat              Windows 构建入口
 \end{term}
 ```
 
-`term` 自动生成条目编号。条目编号单独占一行；中文术语与英文对应词在下一行缩进两个汉字。来源按“定义—示例—注—来源”的顺序放置；无修改时省略“有修改”。
+`term` 自动生成条目编号。编号、术语和定义首行保持同页，定义回行顶格。没有英文对应词时保留空参数 `\begin{term}{中文术语}{}`。来源按“定义—示例—注—来源”的顺序放置；无修改时省略“有修改”。
 
 默认使用 `\section` 级编号。分组术语可指定其他级别，例如 `\begin{term}[subsection]{标准化文件}{standardizing document}` 生成 `3.1.1` 形式的编号。`body/basic-use.tex` 按 GB/T 1.1—2020 第 3 章给出了完整示例。
 
@@ -186,9 +196,31 @@ make.bat              Windows 构建入口
 - `\importantnotice{注意}{内容}`：重要提示，也可使用“危险”“警告”等等级词。
 - 普通正文继续使用 `\footnote{内容}`、`\label`、`\ref`、`\eqref` 和 `\cite`。
 
-普通示例的标签单独占一行，内容在下一行开始；图注、图脚注和图题按此顺序排列。文档最后一个要素之后自动生成居中的 1 磅终结线，长度为版心宽度的四分之一。
+长注按注释正文悬挂缩进。普通示例的标签单独占一行，内容另起一行，回行顶格。长注和普通示例均可跨页。带框示例应控制在一页内。图注、图脚注和图题按此顺序排列。文档最后一个要素之后自动生成居中的 1 磅终结线，长度为版心宽度的四分之一。
 
-表格外框、表头下框线以及表注/表脚注区域使用 1 磅实线。`body/elements.tex` 包含多列数字表、分图、长公式和 100 行跨三页 `longtable` 示例；续页重复表编号、单位陈述和表头，每页均保留底框。
+### 普通表与跨页表
+
+示例的外框、表头下框线、表注和脚注区域使用 1 bp 实线，内竖线用 0.5 bp。`\stdtablelayout{表宽}{列数}` 在局部分组内计算等宽列。列格式中 `|` 表示外框，`G` 是居中的等宽列，`V` 是内竖线。普通表中的通栏表注可按下例使用。
+
+```tex
+\begin{table}[htbp]
+    \centering
+    \caption{长度示例}
+    \stdtablelayout{100mm}{2}
+    \begin{tabular}{|GVG|}
+        \stdtableunits{2}{单位为毫米}\\
+        \hline
+        项目 & 长度 \\
+        \hline
+        试样 & 10 \\
+        \hline
+        \stdtablenotes{2}{\stdnote{按标称长度填写。}}\\
+        \hline
+    \end{tabular}
+\end{table}
+```
+
+跨页写法见 [100 行长表示例](body/elements.tex)。`\stdcontinuedcaption` 复用原表号，首表和续表调用同一份单位与表头。每页的底框放在 `\endfoot` 中。最后一条数据以 `\\*` 收尾，再用 `\stdtabledivider{列数}` 分隔通栏注和脚注，防止最后一页只剩表注。最后一条数据和相连的注释应能在一页内放下。
 
 ## 参考文献
 

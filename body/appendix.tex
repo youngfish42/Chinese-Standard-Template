@@ -21,21 +21,22 @@
     \label{fig:appendix-second}
 \end{figure}
 
+\FloatBarrier
 \section{附录中的表和公式}
 附录中的表和公式同样按附录编号重新编号。
 
 \begin{table}[htb]
     \caption{附录表题示例}
     \label{tab:appendix}
-    \centering\zihao{-5}\songti
-    \setlength{\arrayrulewidth}{1pt}
-    \begin{tabular}{!{\vrule width 1pt}c|c!{\vrule width 1pt}}
+    \centering
+    \stdtablelayout{80mm}{2}
+    \begin{tabular}{|GVG|}
         \hline
         项目 & 内容 \\
         \hline
         示例 & 内容 \\
         \hline
-        \multicolumn{2}{!{\vrule width 1pt}l!{\vrule width 1pt}}{注：附录表中的注。}\\
+        \stdtablenotes{2}{\stdnote{附录表中的注。}}\\
         \hline
     \end{tabular}
 \end{table}

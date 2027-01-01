@@ -1,4 +1,5 @@
 import argparse
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,9 +16,11 @@ def main() -> None:
 
     project_root = Path(__file__).resolve().parent
     style_path = project_root / "gb-idxstyle.mst"
-    executable = project_root / "zhmakeindex.exe"
-    if not executable.is_file():
-        executable = shutil.which("zhmakeindex")
+    # Allow a locally installed native build to override the bundled Win32 binary.
+    executable = os.environ.get("ZHMAKEINDEX")
+    if not executable:
+        bundled = project_root / "zhmakeindex.exe"
+        executable = bundled if bundled.is_file() and os.name == "nt" else shutil.which("zhmakeindex")
     if executable is None:
         raise FileNotFoundError("zhmakeindex was not found")
 

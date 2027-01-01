@@ -1,0 +1,79 @@
+% 独立的临界分页用例。文中用于填满页面的内容只属于测试。
+\documentclass{Chinese-Standard-Template}
+\ICS{01.120}
+\CCS{A 00}
+\biaozhunhao{GB/T XXXXX—XXXX}
+\name{标准化工作导则　用于检验长文件名称折行和跨页排版的测试文件}
+\enname{Directives for standardization and a test of long titles in a document with several elements}
+\department{第一发布单位\\第二发布单位}
+\fabudate{XXXX-XX-XX}
+\shishidate{XXXX-XX-XX}
+
+\ExplSyntaxOn
+\NewDocumentCommand{\repeattext}{mm}{\prg_replicate:nn {#1}{#2}}
+\ExplSyntaxOff
+\newcommand*{\fillpageuntil}[1]{%
+    \par
+    \loop\ifdim\dimexpr\pagegoal-\pagetotal\relax>#1\baselineskip
+        逐行填充页面，直到剩余空间接近指定的行数。\par
+    \repeat
+}
+
+\begin{document}
+\mainmatter
+\chapter{临界分页}
+下面检查条目编号与定义首行是否同页。
+\fillpageuntil{2}
+\begin{term}{边界术语}{}
+定义起点用来检查条目中的第一段。
+\stdexample{术语示例。}
+\stdnote{术语注释。}
+\termsource{测试文件，1.1}
+\end{term}
+
+\fillpageuntil{1.8}
+\section{临界标题}
+标题后第一段不能与标题分离。
+\fillpageuntil{4}
+\begin{stdlist}
+    \item 外层开头，包含以下分项：
+    \begin{stdenum}
+        \item 内层开头，\repeattext{130}{检查跨页列项回行及其标记的对齐位置。}内层结尾。
+    \end{stdenum}
+    \item 返回外层。
+\end{stdlist}
+
+\stdnote[1]{长注开始。\repeattext{128}{这是长注中的连续文字，用于验证长段落自然分页及回行缩进。}长注结束。}
+\stdexample[2]{示例开始。\repeattext{112}{示例的内容段落比一页长，回行应顶格，并且允许跨页。}示例结束。}
+
+% 留给最后一行的空间不足以同时容纳表注时，整组移动到下一页。
+\clearpage
+\begingroup
+\stdtablelayout{110mm}{2}
+\begin{longtable}{|GVG|}
+    \caption{页底的表注}\\
+    \stdtableunits{2}{单位为毫米}\\
+    \hline
+    检验项目 & 检验结果 \\
+    \hline
+    \endfirsthead
+    \stdcontinuedcaption\\
+    \stdtableunits{2}{单位为毫米}\\
+    \hline
+    检验项目 & 检验结果 \\
+    \hline
+    \endhead
+    \hline
+    \endfoot
+    \repeattext{43}{普通项目 & 普通结果 \\}
+    末项 & 末项结果 \\*
+    \stdtabledivider{2}
+    \stdtablenotes{2}{%
+        \stdnote[1]{页底表注第一条。}
+        \stdnote[2]{页底表注第二条。}
+    }\\*
+    \stdtabledivider{2}
+    \stdtablenotes{2}{\stdfootnotetext{a}{末项脚注。}}\\
+\end{longtable}
+\endgroup
+\end{document}

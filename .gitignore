@@ -30,6 +30,7 @@ local.pdf
 association.pdf
 enterprise.pdf
 legacy.pdf
+pagination.pdf
 examples/*.pdf
 
 # Python cache

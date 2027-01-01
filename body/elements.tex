@@ -4,11 +4,8 @@
 
 \begin{figure}[htb]
     \centering
-    \begin{minipage}{80mm}
-        \stdunits{单位为毫米}
-        \centering
-        \rule{4cm}{3cm}\textsuperscript{a}
-    \end{minipage}
+    \stdunits{单位为毫米}
+    \rule{4cm}{3cm}\textsuperscript{a}
     \stdnote{这是图中的注，用于说明图内标记所表达的内容。}
     \stdfootnotetext{a}{这是图脚注。}
     \caption{图题示例}
@@ -35,28 +32,33 @@
     \label{fig:subfigures}
 \end{figure}
 
+\FloatBarrier
 \section{表}
 表题位于表上方，表中的注位于表内下方、表脚注之上。表外框、表头下框线以及表注和表脚注区域的框线使用1磅实线。\index{表}
 
 \begin{table}[htb]
     \caption{多列数字表题示例}
     \label{tab:example}
-    \centering\zihao{-5}\songti
-    \setlength{\arrayrulewidth}{1pt}
-    \begin{tabular}{!{\vrule width 1pt}p{22mm}|r|r|p{28mm}!{\vrule width 1pt}}
-        \multicolumn{4}{r}{单位为毫米}\\
+    \centering
+    \stdtablelayout{135mm}{4}
+    \begin{tabular}{|GVGVGVG|}
+        \stdtableunits{4}{单位为毫米}\\
         \hline
         项目 & 数值甲 & 数值乙 & 备注 \\
         \hline
-        示例甲 & 1.20 & 12.30 & 普通单元格 \\
-        示例乙 & 125.00 & 6.45 & 长单元格用于检查表内回行和数字小数点对齐 \\
-        示例丙 & — & 0.05 & 空内容使用一字线 \\
+        示例甲 & \phantom{00}1.20 & 12.30 & 普通单元格 \\
+        示例乙 & 125.00 & \phantom{0}6.45 & 长单元格用于检查表内回行和数字小数点对齐 \\
+        示例丙 & — & \phantom{0}0.05 & 空内容使用一字线 \\
         \hline
-        \multicolumn{4}{!{\vrule width 1pt}l!{\vrule width 1pt}}{注1：这是表中的第一个注。}\\
-        \multicolumn{4}{!{\vrule width 1pt}l!{\vrule width 1pt}}{注2：这是表中的第二个注，使用较长内容检查表注在表框内的回行。}\\
+        \stdtablenotes{4}{%
+            \stdnote[1]{这是表中的第一个注。}
+            \stdnote[2]{这是表中的第二个注，使用较长内容检查表注在表框内的回行是否与上一行的注释正文左对齐。}
+        }\\
         \hline
-        \multicolumn{4}{!{\vrule width 1pt}l!{\vrule width 1pt}}{a）这是第一个表脚注。}\\
-        \multicolumn{4}{!{\vrule width 1pt}l!{\vrule width 1pt}}{b）这是第二个表脚注。}\\
+        \stdtablenotes{4}{%
+            \stdfootnotetext{a}{这是第一个表脚注。}
+            \stdfootnotetext{b}{这是第二个表脚注。}
+        }\\
         \hline
     \end{tabular}
 \end{table}
@@ -64,33 +66,22 @@
 \FloatBarrier
 \subsection{表的转页接排}
 续表重复表编号、单位陈述和表头，并标明“续”；每页均保留表底框线。\index{续表}
-{\zihao{-5}\songti
-\setlength{\arrayrulewidth}{1pt}
-\setlength{\LTleft}{\fill}
-\setlength{\LTright}{\fill}
-\begin{longtable}{!{\vrule width 1pt}c|c|r|p{25mm}!{\vrule width 1pt}}
-    \caption{跨三页表题示例}
-    \label{tab:continued}\\
-    \multicolumn{4}{r}{单位为毫米}\\
+\begingroup
+\stdtablelayout{120mm}{4}
+\newcommand*{\exampletablehead}{%
+    \stdtableunits{4}{单位为毫米}\\
     \hline
     序号 & 内容 & 数值 & 备注 \\
-    \hline
+    \hline}
+\begin{longtable}{|GVGVGVG|}
+    \caption{跨三页表题示例}\label{tab:continued}\\
+    \exampletablehead
     \endfirsthead
-    \caption*{\thetable\quad（续）}\\
-    \multicolumn{4}{r}{单位为毫米}\\
-    \hline
-    序号 & 内容 & 数值 & 备注 \\
-    \hline
+    \stdcontinuedcaption\\
+    \exampletablehead
     \endhead
     \hline
     \endfoot
-    \hline
-    \multicolumn{4}{!{\vrule width 1pt}p{25mm}!{\vrule width 1pt}}{注1：跨页表结束时的第一个表注。}\\
-    \multicolumn{4}{!{\vrule width 1pt}p{25mm}!{\vrule width 1pt}}{注2：跨页表结束时的第二个表注。}\\
-    \hline
-    \multicolumn{4}{!{\vrule width 1pt}p{25mm}!{\vrule width 1pt}}{a）跨页表的表脚注。}\\
-    \hline
-    \endlastfoot
     1 & 内容 01 & 1.01 & 普通行 \\
     2 & 内容 02 & 2.02 & 普通行 \\
     3 & 内容 03 & 3.03 & 普通行 \\
@@ -190,9 +181,16 @@
     97 & 内容 97 & 97.97 & 普通行 \\
     98 & 内容 98 & 98.98 & 普通行 \\
     99 & 内容 99 & 99.99 & 普通行 \\
-    100 & 内容 100 & 100.00 & 最后一行 \\
+    100 & 内容 100 & 100.00 & 最后一行 \\*
+    \stdtabledivider{4}
+    \stdtablenotes{4}{%
+        \stdnote[1]{跨页表结束时的第一个表注。}
+        \stdnote[2]{跨页表结束时的第二个表注。}
+    }\\*
+    \stdtabledivider{4}
+    \stdtablenotes{4}{\stdfootnotetext{a}{跨页表的表脚注。}}\\
 \end{longtable}
-}
+\endgroup
 
 \section{数学公式}
 数学公式另行居中编排，编号右端对齐。较长公式在关系符号或运算符之后断行。\index{数学公式}

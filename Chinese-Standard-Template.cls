@@ -3,11 +3,10 @@
 \ProvidesClass{Chinese-Standard-Template}[2026/11/03 v2.0.0 Chinese Standard Template document class]
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ctexbook}}
 \ProcessOptions
-\LoadClass[UTF8]{ctexbook}[2020/01/01]
+\LoadClass[UTF8,openany]{ctexbook}[2020/01/01]
 
 % ----- Loading packages
 \RequirePackage{geometry}
-\RequirePackage{pbox}
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \RequirePackage{lmodern}
@@ -17,6 +16,7 @@
 \RequirePackage{enumitem}
 \RequirePackage{longtable}
 \RequirePackage{placeins}
+\RequirePackage{needspace}
 \RequirePackage{array}
 \RequirePackage{amsmath}
 \RequirePackage{titlesec}
@@ -27,7 +27,14 @@
 \RequirePackage{fancyhdr}
 \RequirePackage{hyperref}
 \addbibresource{bibfile.bib}
-\indexsetup{firstpagestyle = fancy}
+\newcommand*{\GB@indexheading}[1]{%
+    \chapter*{#1}\addcontentsline{toc}{chapter}{索引}}
+\indexsetup{firstpagestyle = fancy, level = \GB@indexheading}
+\defbibheading{GBbib}{%
+    \chapter*{\bibname}\addcontentsline{toc}{chapter}{参考文献}}
+\newif\ifGB@hasbib
+\newif\ifGB@hasindex
+\AtDataInput{\global\GB@hasbibtrue}
 
 \renewbibmacro*{title+issuetitle}{%
     \usebibmacro{periodical}%
@@ -90,13 +97,18 @@
 \patchcmd{\listoffigures}{\chapter *{\listfigurename }\@mkboth {\MakeUppercase \listfigurename }{\MakeUppercase \listfigurename }}{\vskip 1.2ex}{}{}
 \patchcmd{\listoftables}{\chapter *{\listtablename }\@mkboth {\MakeUppercase \listtablename }{\MakeUppercase \listtablename }}{\vskip 1.2ex}{}{}
 \newcommand*{\autoclearpage}{\if@openright\cleardoublepage\else\clearpage\fi}
-\newcommand*{\clearevenpage}{\clearpage \if@twoside \ifodd\c@page \hbox{}\newpage \if@twocolumn \hbox{}\newpage \fi \fi \fi}
+\newcommand*{\clearevenpage}{%
+    \clearpage\pagestyle{empty}%
+    \if@twoside\ifodd\c@page \hbox{}\newpage \fi\fi}
 \let\LiamOldMainmatter\mainmatter
-\renewcommand{\mainmatter}{\LiamOldMainmatter%
+% 10.1.4 只有正文首页需要从奇数页开始。补白页不印书眉、页码。
+\renewcommand{\mainmatter}{%
+    \clearpage
+    \pagestyle{empty}\LiamOldMainmatter\pagestyle{fancy}%
     \chapter*{\usename}%
     \ctexset{
         chapter = {
-            break = {\par},
+            break = {\par\Needspace{4\baselineskip}},
             name = {,},
             number = {\thechapter},
             format = {\zihao{5}\heiti},
@@ -172,7 +184,7 @@
         nameformat = {\zihao{5}\heiti},
         titleformat = {\zihao{5}\heiti},
         beforeskip = {9mm},
-        afterskip = {10mm},
+        afterskip = {5mm},
         aftername = {\endgraf}
     }}
 }
@@ -180,44 +192,63 @@
 \newcommand{\zchapter}[1]{\chapter[（资料性）#1]{（资料性）\\#1}}
 
 % ----- Title Page
+\newcommand*{\GB@coverlogo}{%
+    \ifx\usestandardlogo\@empty
+        {\zihao{1}\sffamily\bfseries\usestandardcode}%
+    \else
+        \includegraphics[width=\GB@logowidth,height=20mm,keepaspectratio]{\usestandardlogo}%
+    \fi
+}
+% 优先拉开字距，避免把较短的地方名称横向压扁或拉宽。
+\newcommand*{\GB@coverbanner}{%
+    \titlefont\bfseries
+    \ifGB@stretchcover
+        \zihao{1}%
+        \xeCJKsetup{CJKglue={\hskip 0pt plus 1fill},CJKecglue={\hskip 0pt plus 1fill}}%
+        \resizebox*{170mm}{8mm}{%
+            \makebox[\maxof{\width}{170mm}][s]{\usestandardcovername}}%
+    \else
+        \zihao{2}\usestandardcovername
+    \fi
+}
+\newcommand*{\GB@covertitles}{%
+    \parbox{170mm}{\centering
+        {\zihao{1}\heiti\setlength{\baselineskip}{26bp+3mm}\usename\par}%
+        \ifdefempty{\useenname}{}{%
+            \vskip 10mm{\zihao{4}\heiti\useenname\par}}%
+        \ifdefempty{\useconformity}{}{%
+            \vskip 15mm{\zihao{4}\heiti\useconformity\par}}%
+    }%
+}
 \newcommand{\maketitlepage}{%
     \pagestyle{empty}
-    \begingroup
-    \setlength{\parindent}{0pt}
-    \begin{tikzpicture}
-    \node at (0, 0) {\setlength{\fboxsep}{0pt}\makebox[0pt][l]{\parbox[t][0pt]{170mm}{\zihao{5}\heiti ICS \useICS\\CCS \useCCS\ifdefstring{\usestandardtype}{industry}{\\备案号 \userecordnumber}{}}}};
-    \node at (85mm, -36mm) {%
-        \ifGB@stretchcover
-            \resizebox{170mm}{8mm}{\titlefont\bfseries\zihao{2}\usestandardcovername}%
-        \else
-            \makebox[170mm][c]{\titlefont\bfseries\zihao{2}\usestandardcovername}%
-        \fi
-    };
-    % \draw[fill] (119mm, -23mm) rectangle (159mm, -3mm);
-    \ifx\usestandardlogo\@empty
-        \node[fill = gray!20, minimum width = 40mm, minimum height = 20mm, align = center, text = gray!55] at (139mm, -13mm) {%
-            {\titlefont\bfseries\zihao{2}\usestandardcode}\\{\zihao{-5}\heiti LOGO 待替换}%
-        };
-    \else
-        \node at (139mm, -13mm) {\includegraphics[width = 40mm, height = 20mm]{\usestandardlogo}};
-    \fi
-    \node at (170mm, -52.5mm) {\setlength{\fboxsep}{0pt}\makebox[0pt][r]{\parbox{170mm}{\raggedleft\zihao{4}\heiti\usebiaozhunhao\\\zihao{5}\songti\usedaitibiaozhunhao}}};
-    \draw (0mm, -65mm) -- (170mm, -65mm);
-    \node at (85mm, -105mm) {\makebox[0pt][c]{\zihao{1}\heiti\usename}};
-    \node at (85mm, -121mm) {\makebox[0pt][c]{\zihao{4}\heiti\useenname}};
-    \node at (85mm, -133mm) {\makebox[0pt][c]{\zihao{4}\heiti\useconformity}};
-    \end{tikzpicture}
-    \vfill
-    % \hskip-1.2mm%
-    \begin{tikzpicture}
-    \node at (85mm, 21mm) {\makebox[0pt][c]{\parbox[b][0pt]{170mm}{\zihao{4}\heiti\usefabudate{}发布\hfill\useshishidate{}实施}}};
-    \draw (0, 20mm) -- (170mm, 20mm);
-    \node at (85mm, 0mm) {\makebox[0pt][c]{\parbox[b][0pt]{170mm}{\centerline{\zihao{4}{\CJKfontspec[AutoFakeBold]{SimSun}\bfseries\usedepartment}\hskip 5mm\heiti 发\hskip 3mm布}}}};
-    \end{tikzpicture}
-    \endgroup
-    \autoclearpage
+    % 图 E.5–E.7，坐标从纸张左上角向右、向下计（mm）。
+    % 标题区随实际行数排版，横线、日期和页底发布单位不参与正文断页。
+    \noindent\begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
+    \begin{scope}[shift={(current page.north west)},x=1mm,y=-1mm]
+        \node[anchor=north west,align=left,font=\zihao{5}\heiti] at (25,10)
+            {ICS \useICS\\CCS \useCCS%
+             \ifdefstring{\usestandardtype}{industry}{\\备案号 \userecordnumber}{}};
+        \node[anchor=east] at (184,23) {\GB@coverlogo};
+        \node at (110,46) {\GB@coverbanner};
+
+        \node[anchor=north east,font=\zihao{4}\heiti] at (195,59) {\usebiaozhunhao};
+        \ifdefempty{\usedaitibiaozhunhao}{}{%
+            \node[anchor=north east,font=\zihao{5}\heiti] at (195,67) {\usedaitibiaozhunhao};}
+        \draw[line width=.8bp] (25,75) -- (195,75);
+        \node[anchor=north] at (110,115) {\GB@covertitles};
+        \node[anchor=south west,font=\zihao{4}\heiti] at (25,256) {\usefabudate{} 发布};
+        \node[anchor=south east,font=\zihao{4}\heiti] at (195,256) {\useshishidate{} 实施};
+        \draw[line width=.8bp] (25,257) -- (195,257);
+        \node[anchor=south,font=\zihao{4}] at (110,277) {%
+            {\titlefont\bfseries\shortstack[c]{\usedepartment}}%
+            \hskip\GB@departmentgap\heiti 发\hskip 3mm布};
+    \end{scope}
+    \end{tikzpicture}\par
+    \cleardoublepage
+    \hypersetup{pageanchor=true}%
     \setcounter{page}{1}
-    \newgeometry{left = {25mm}, top = {30mm}, bottom = {24mm}, right = {20mm}, headsep = {5mm}, headheight = {13pt}, footskip = {8mm}}
+    \newgeometry{left=25mm,top=30mm,bottom=24mm,right=20mm,headsep=5mm,headheight=13pt,footskip=8mm}
     \pagestyle{fancy}
 }
 
@@ -234,13 +265,16 @@
 }
 \newcommand{\GB@type@industry}{%
     \GB@stretchcovertrue
-    \def\usestandardcovername{中华人民共和国行业标准}%
+    \def\usestandardcovername{中华人民共和国××行业标准}%
+    \def\GB@departmentgap{10mm}%
     \def\usestandardcode{XX}%
     \def\usestandardlogo{XX-LOGO.png}%
 }
 \newcommand{\GB@type@local}{%
     \GB@stretchcovertrue
-    \def\usestandardcovername{中华人民共和国地方标准}%
+    \def\usestandardcovername{××省地方标准}%
+    \def\GB@departmentgap{10mm}%
+    \def\GB@logowidth{85mm}%
     \def\usestandardcode{DBXX}%
     \def\usestandardlogo{DBXX-LOGO.png}%
 }
@@ -256,6 +290,8 @@
 }
 \newcommand*{\standardtype}[1]{%
     \def\usestandardtype{#1}%
+    \def\GB@logowidth{40mm}%
+    \def\GB@departmentgap{5mm}%
     \def\usestandardlogo{}%
     \ifcsname GB@type@#1\endcsname
         \csname GB@type@#1\endcsname
@@ -271,13 +307,16 @@
 \newcommand*{\CCS}[1]{\newcommand*{\useCCS}{#1}}
 \newcommand*{\fenlei}[1]{\CCS{#1}}
 \newcommand*{\biaozhunhao}[1]{\newcommand*{\usebiaozhunhao}{#1}}
-\newcommand*{\daitibiaozhunhao}[1]{\newcommand*{\usedaitibiaozhunhao}{#1}}
+\newcommand*{\daitibiaozhunhao}[1]{\def\usedaitibiaozhunhao{#1}}
 \newcommand*{\name}[1]{\newcommand*{\usename}{#1}}
-\newcommand*{\enname}[1]{\newcommand*{\useenname}{#1}}
-\newcommand*{\conformity}[1]{\newcommand*{\useconformity}{#1}}
+\newcommand*{\enname}[1]{\def\useenname{#1}}
+\newcommand*{\conformity}[1]{\def\useconformity{#1}}
 \newcommand*{\department}[1]{\newcommand*{\usedepartment}{#1}}
 \newcommand*{\fabudate}[1]{\newcommand*{\usefabudate}{#1}}
 \newcommand*{\shishidate}[1]{\newcommand*{\useshishidate}{#1}}
+\daitibiaozhunhao{}
+\enname{}
+\conformity{}
 \recordnumber{XXXX-XXXX}
 \standardtype{national}
 
@@ -286,42 +325,69 @@
 \renewcommand{\thetable}{表~\arabic{table}}
 \renewcommand{\figurename}{\relax}
 \renewcommand{\tablename}{\relax}
-\DeclareCaptionFont{heiti}{\heiti}
-\captionsetup{font = {heiti}, labelsep = {quad}}
+\DeclareCaptionFont{GBcaption}{\zihao{5}\heiti}
+\captionsetup{font=GBcaption,labelsep=quad,skip=.5\baselineskip}
+\captionsetup[figure]{position=bottom}
+\captionsetup[table]{position=top}
+\captionsetup[longtable]{position=top}
+\setlength{\intextsep}{\baselineskip + 0pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{\baselineskip + 0pt plus 2pt minus 2pt}
+
+% 9.8、10.4.2：示例中的等宽表。| 用于外框，V 为较细的内竖线。
+% 表宽含列间距和竖线，通栏注释只扣去两侧外框。
+\newlength{\stdtablewidth}
+\newlength{\stdcolwidth}
+\newcommand*{\stdtablelayout}[2]{%
+    \zihao{-5}\songti
+    \setlength{\arrayrulewidth}{1bp}%
+    \setlength{\stdtablewidth}{#1}%
+    \setlength{\stdcolwidth}{(\stdtablewidth-2\arrayrulewidth+.5bp)/#2-2\tabcolsep-.5bp}%
+}
+\newcolumntype{G}{>{\centering\arraybackslash}m{\stdcolwidth}}
+\newcolumntype{V}{!{\vrule width .5bp}}
+\newcommand*{\stdtableunits}[2]{%
+    \multicolumn{#1}{@{}r@{}}{\zihao{-5}\songti#2}}
+\newcommand{\stdtablenotes}[2]{%
+    \multicolumn{#1}{|@{}l@{}|}{%
+        \parbox{\dimexpr\stdtablewidth-2\arrayrulewidth-.5\ccwd\relax}{%
+            \vskip 2.5bp #2\par\vskip 2.5bp}\hspace{.5\ccwd}}}
+% 配合最后一条数据的 \\* 使用，避免 longtable 在表注前单独分页。
+\newcommand*{\stdtabledivider}[1]{%
+    \noalign{\nobreak}%
+    \multispan{#1}\leaders\hrule height \arrayrulewidth\hfill\cr
+    \noalign{\nobreak}}
+\newcommand*{\stdcontinuedcaption}{%
+    \caption*{\thetable{\songti （续）}}}
 
 % ----- Clauses and Lists
 \NewDocumentCommand{\stdclause}{m}{%
-    \par\vspace{.5\baselineskip}
+    \par\addvspace{.5\baselineskip}
     \refstepcounter{section}
     \noindent{\zihao{5}\heiti\thesection\quad}{\zihao{5}\songti#1}\par
-    \vspace{.5\baselineskip}
+    \addvspace{.5\baselineskip}
 }
-\newcommand*{\GBsecondbullet}{\raisebox{0.15em}{\textbullet}}
-\newlist{stdlist}{itemize}{2}
-\setlist[stdlist]{
-    align = left,
-    widest = {——},
-    labelwidth = 3\ccwd,
-    itemindent = 0pt,
-    listparindent = 0pt,
-    parsep = 0pt,
-    itemsep = 0pt,
-    topsep = 0pt
-}
-\setlist[stdlist,1]{label = {——}, left = 2\ccwd .. 5\ccwd}
-\setlist[stdlist,2]{label = {\GBsecondbullet}, left = -1\ccwd .. 2\ccwd}
+
+% 7.5、10.2.2：两种列项共用同一个 enumitem 层级。第 5/7 字位
+% 之前有 4/6 个字，内层的边距相对于外层正文计算。
+\newcommand*{\GBsecondbullet}{\textbullet}
+\newcommand*{\GB@listmark}{——}
 \newlist{stdenum}{enumerate}{2}
 \setlist[stdenum]{
-    align = left,
-    labelwidth = 3\ccwd,
-    itemindent = 0pt,
-    listparindent = 0pt,
-    parsep = 0pt,
-    itemsep = 0pt,
-    topsep = 0pt
+    align = left, labelwidth = 2\ccwd, labelsep = 0pt,
+    itemindent = 0pt, listparindent = 0pt,
+    nosep, beginpenalty = 10000
 }
-\setlist[stdenum,1]{label = {\alph*)}, left = 2\ccwd .. 5\ccwd}
-\setlist[stdenum,2]{label = {\arabic*)}, left = -1\ccwd .. 2\ccwd}
+\setlist[stdenum,1]{
+    label = {\alph*)}, labelindent = 2\ccwd, leftmargin = 4\ccwd
+}
+\setlist[stdenum,2]{
+    label = {\arabic*)}, labelindent = 0pt, leftmargin = 2\ccwd,
+    first = {\let\GB@listmark\GBsecondbullet}
+}
+\newenvironment{stdlist}[1][]
+    {\begin{stdenum}[label={\protect\GB@listmark},ref={},#1]}
+    {\end{stdenum}}
+
 \newlist{stdsymbols}{itemize}{1}
 \setlist[stdsymbols]{
     align = left,
@@ -336,43 +402,63 @@
 }
 
 % ----- Terms and Provision Presentation
+
+% 10.3.5：仅把编号、术语和定义的第一行连在一起，长定义仍然可以分页。
 \newenvironment{term}[3][section]{%
     \par\refstepcounter{#1}%
-    \noindent{\zihao{5}\heiti\csname the#1\endcsname}\par
-    \noindent\hspace*{2\ccwd}{\zihao{5}\heiti#2\quad#3}\par
-}{}
+    \noindent{\zihao{5}\heiti\csname the#1\endcsname}\par\nobreak
+    \noindent\hspace*{2\ccwd}{\zihao{5}\heiti#2%
+        \ifblank{#3}{}{\hspace{1\ccwd}\textbf{#3}}}\par\nobreak
+    \parindent=2\ccwd\ignorespaces
+}{\par}
 \NewDocumentCommand{\termsource}{m}{%
-    \par\noindent\hspace*{2\ccwd}[来源：#1]\par
+    \par\nobreak\noindent\hspace*{2\ccwd}[来源：#1]\par
 }
-\NewDocumentCommand{\stdnote}{o m}{%
-    \par\noindent\hspace*{2\ccwd}%
-    \parbox[t]{\linewidth - 2\ccwd}{%
-        \zihao{-5}\songti
-        \@hangfrom{{\heiti 注\IfNoValueTF{#1}{：}{#1：}}}#2%
+
+% 图内可能继承 \centering，表内可能继承列格式。在小五号下量取字宽。
+\newcommand*{\GB@smalltext}{%
+    \zihao{-5}\songti
+    \leftskip=2\ccwd \rightskip=0pt \parfillskip=0pt plus 1fil
+    \parindent=0pt
+}
+\NewDocumentCommand{\stdnote}{o +m}{%
+    \par\nobreak\begingroup
+    \GB@smalltext
+    \@hangfrom{{\heiti 注\IfNoValueTF{#1}{：}{#1：}}}#2\par
+    \endgroup
+}
+\newcommand*{\GB@examplelabel}[1]{%
+    \par\noindent\hspace*{2\ccwd}{\heiti 示例\IfNoValueTF{#1}{：}{#1：}}\par\nobreak
+}
+\NewDocumentCommand{\stdexample}{o +m}{%
+    \par\begingroup
+    \GB@smalltext\leftskip=0pt
+    \GB@examplelabel{#1}%
+    \parindent=2\ccwd\indent#2\par
+    \endgroup
+}
+
+\NewDocumentCommand{\stdexampleframe}{o +m}{%
+    \par\begingroup
+    \GB@smalltext\leftskip=0pt
+    \GB@examplelabel{#1}%
+    \noindent\framebox{%
+        \parbox{\linewidth - 2\fboxsep - 2\fboxrule}{\zihao{-5}\songti#2}%
     }\par
-}
-\NewDocumentCommand{\stdexample}{o m}{%
-    \par\noindent\hspace*{2\ccwd}{\zihao{-5}\heiti 示例\IfNoValueTF{#1}{：}{#1：}}\par
-    \noindent\hspace*{2\ccwd}%
-    \parbox[t]{\linewidth - 2\ccwd}{\zihao{-5}\songti#2}\par
-}
-\NewDocumentCommand{\stdexampleframe}{o m}{%
-    \par\noindent\hspace*{2\ccwd}{\zihao{-5}\heiti 示例\IfNoValueTF{#1}{：}{#1：}}\par
-    \noindent\hspace*{2\ccwd}%
-    \framebox{%
-        \parbox{\linewidth - 2\ccwd - 2\fboxsep - 2\fboxrule}{\zihao{-5}\songti#2}%
-    }\par
+    \endgroup
 }
 \NewDocumentCommand{\stdunits}{m}{%
-    \par\noindent{\zihao{-5}\songti\hfill#1\par}
+    \par\begingroup
+    \zihao{-5}\songti\raggedleft#1\par\nobreak
+    \endgroup
 }
-\NewDocumentCommand{\stdfootnotetext}{m m}{%
-    \par\noindent\hspace*{2\ccwd}%
-    \parbox[t]{\linewidth - 2\ccwd}{%
-        \zihao{-5}\songti
-        \@hangfrom{\textsuperscript{#1}}#2%
-    }\par
+\NewDocumentCommand{\stdfootnotetext}{m +m}{%
+    \par\begingroup
+    \GB@smalltext
+    \@hangfrom{\makebox[1\ccwd][l]{\textsuperscript{#1}}}#2\par
+    \endgroup
 }
+
 \NewDocumentCommand{\importantnotice}{m m}{%
     \par\noindent\hspace*{2\ccwd}{\zihao{5}\heiti#1：#2}\par
 }
@@ -380,9 +466,10 @@
 % ----- Footnote Style
 \renewcommand{\thefootnote}{\arabic{footnote})}
 \renewcommand\@makefntext[1]{%
-    \hspace*{2\ccwd}\zihao{-5}\songti%
-        \makebox[3\ccwd][l]{\@thefnmark}\parbox[t]{\linewidth - 5\ccwd}{#1}%
+    \GB@smalltext
+    \@hangfrom{\makebox[2\ccwd][l]{\@thefnmark}}#1\par
 }
+
 \renewcommand{\footnoterule}{%
     \par\noindent\rule{0.25\linewidth}{0.4pt}\par\vspace{2pt}%
 }
@@ -394,6 +481,7 @@
     \ifnum\arabic{subsection}>0 90\arabic{subsection}\fi
 }
 \renewcommand{\imki@wrindexentrysplit}[3]{%
+\global\GB@hasindextrue
 \expandafter\protected@write\csname#1@idxfile\endcsname{}%
     {\string\indexentry{#2}{\GBindexlocation}}%
 }
@@ -401,6 +489,7 @@
 \AtBeginDocument{%
     \makeindex[options=-s gb-idxstyle.mst, columns = 1]%
     \frontmatter%
+    \hypersetup{pageanchor=false}%
     \renewcommand{\thepage}{\Roman{page}}%
     \maketitlepage%
     \tableofcontents\listoffigures\listoftables%
@@ -409,22 +498,26 @@
 
 % ----- Back Cover
 \newcommand{\makeendline}{%
-    \par\vspace{\baselineskip}
-    \noindent\centerline{\rule{0.25\linewidth}{1pt}}
+    \par\nobreak\vskip\baselineskip\nobreak
+    \hbox to \linewidth{\hfil\rule{0.25\linewidth}{1bp}\hfil}%
 }
+
 \newcommand{\makecoverpage}{%
     \clearevenpage
     \newgeometry{scale = 1}
     \begin{tikzpicture}[remember picture, overlay]
-        \node[rotate = 90, anchor = north, inner sep = 0] at ([xshift = -5mm, yshift = -25mm]current page.north east) {\pbox{.5\textwidth}{\linespread{1}\selectfont\bfseries\usebiaozhunhao\\\phantom{\bfseries\usebiaozhunhao}}};
+        \node[rotate = 90, anchor = south east, inner sep = 0, outer sep = 0] at ([xshift = -5mm, yshift = -25mm]current page.north east) {\zihao{4}\heiti\usebiaozhunhao};
     \end{tikzpicture}
 }
 \AtEndDocument{%
-    \backmatter
-    \addcontentsline{toc}{chapter}{参考文献}
-    \printbibliography
-    \addcontentsline{toc}{chapter}{索引}
-    \printindex
+    % 目录记录在对应标题换页之后写入，避免索引指向参考文献末页。
+    \ctexset{chapter={break={\clearpage},format={\centering},
+        titleformat={\zihao{5}\heiti},beforeskip=8mm,afterskip=10mm}}%
+    \ifGB@hasbib
+        \backmatter
+        \printbibliography[heading=GBbib]%
+    \fi
+    \ifGB@hasindex\printindex\fi
     \makeendline
     \makecoverpage
 }
@@ -439,7 +532,9 @@
 \titlecontents{table}[3.0em]{}{\contentslabel{3.0em}}{\hspace*{-3.0em}}{\titlerule*[.7pc]{$\cdot$}\contentspage}
 
 % ----- Title Font
-\newcommand*{\titlefont}{\CJKfontspec[AutoFakeBold]{SimSun}}
+\IfFontExistsTF{SimSun}
+    {\newCJKfontfamily\titlefont[AutoFakeBold=2]{SimSun}}
+    {\newcommand*{\titlefont}{\songti}}
 
 % ----- Logo
 \newcommand*{\BibTeX}{\hologo{BibTeX}}
