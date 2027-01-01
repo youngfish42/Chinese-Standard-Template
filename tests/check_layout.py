@@ -217,6 +217,13 @@ def check_document(source, reference):
             assert any("3.3.6\n陈述statement\n阐述事实" in text(rs)
                        and "[来源：GB/T20000.1—2014，9.2，有修改]" in text(rs)
                        for rs in body.values()), "orphaned term or source"
+            aux = (ROOT / f"{name}.aux").read_text(encoding="utf-8", errors="replace")
+            for label, heading in (("term:standard", "基础标准"),
+                                   ("term:provision", "通用标准")):
+                match = re.search(rf"\\newlabel\{{{label}\}}\{{\{{([^}}]+)\}}", aux)
+                assert match, f"missing label {label}"
+                assert any(heading in text(rs) and f"（{match.group(1)}）" in text(rs)
+                           for rs in body.values()), f"wrong reference to {label}"
         print(f"PASS {name}: {len(pages)} pages")
 
 
